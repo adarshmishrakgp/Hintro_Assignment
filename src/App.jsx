@@ -1,8 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import './App.css';
 import { UserProvider, useUser } from './context/UserContext';
-import { fetchProfile, fetchDashboard } from './api/client';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
 import FeedbackModal from './components/FeedbackModal';
@@ -11,22 +10,9 @@ import FeedbackHistory from './pages/FeedbackHistory';
 import PlaceholderPage from './pages/PlaceholderPage';
 
 function AppShell() {
-  const { userId } = useUser();
-  const [profile, setProfile] = useState(null);
-  const [dashboardData, setDashboardData] = useState(null);
+  const { profile, dashboardData } = useUser();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
-
-  useEffect(() => {
-    setProfile(null);
-    setDashboardData(null);
-    Promise.all([fetchProfile(userId), fetchDashboard(userId)])
-      .then(([p, d]) => {
-        setProfile(p);
-        setDashboardData(d);
-      })
-      .catch(() => {});
-  }, [userId]);
 
   return (
     <div className="app-shell">

@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import { PieChart, Clock, Sparkles, CalendarDays, User, MoreVertical, Phone } from 'lucide-react';
 import { useUser } from '../context/UserContext';
-import { fetchProfile, fetchCallStats, fetchCallHistory } from '../api/client';
+import { fetchCallStats, fetchCallHistory } from '../api/client';
 import { formatDuration, formatRelativeTime, formatCallTime, groupCallsByDate } from '../utils/formatters';
 
 function StatCard({ iconClass, icon: Icon, label, value, loading }) {
   if (loading) {
     return (
       <div className="stat-card">
-        <div className="stat-icon sessions skeleton" style={{ background: 'none' }}>
+        <div className="stat-icon sessions" style={{ background: 'var(--bg-main)' }}>
           <div className="skeleton" style={{ width: 22, height: 22, borderRadius: 4 }} />
         </div>
         <div className="stat-info">
@@ -37,8 +37,7 @@ function getAvatarColor(client) {
 }
 
 export default function Dashboard() {
-  const { userId } = useUser();
-  const [profile, setProfile] = useState(null);
+  const { userId, profile } = useUser();
   const [stats, setStats] = useState(null);
   const [callHistory, setCallHistory] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -48,12 +47,10 @@ export default function Dashboard() {
     setLoading(true);
     setError(null);
     Promise.all([
-      fetchProfile(userId),
       fetchCallStats(userId),
       fetchCallHistory(userId, 10),
     ])
-      .then(([p, s, h]) => {
-        setProfile(p);
+      .then(([s, h]) => {
         setStats(s);
         setCallHistory(h);
       })
@@ -62,10 +59,8 @@ export default function Dashboard() {
   }, [userId]);
 
   const firstName = profile?.firstName || '';
-  const isEmpty = userId === 'u1';
   const sessions = callHistory?.callSessions || [];
   const grouped = groupCallsByDate(sessions);
-
   const lastSessionDate = stats?.lastSession?.[0] || null;
   const lastSessionText = lastSessionDate ? formatRelativeTime(lastSessionDate) : 'Never';
 
@@ -135,7 +130,7 @@ export default function Dashboard() {
               </div>
             ))}
           </div>
-        ) : isEmpty || sessions.length === 0 ? (
+        ) : sessions.length === 0 ? (
           <div className="empty-state">
             <div className="empty-state-icon">
               <Phone />
